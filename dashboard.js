@@ -1,4 +1,5 @@
 import { loadWorkspace, saveWorkspace } from './store.js'
+import { rosterCsv } from './roster-csv.js'
 
 const get = id => document.getElementById(id)
 const paths = {
@@ -164,6 +165,16 @@ get('prev').onclick = () => { page--; renderList() }
 get('next').onclick = () => { page++; renderList() }
 get('findEvent').oninput = renderEvents
 get('find').oninput = get('filter').onchange = () => { page = 0; renderList() }
+get('export').onclick = () => {
+  const info = event()
+  const csv = new Blob([rosterCsv(info, ticketsOf(current))], {type: 'text/csv;charset=utf-8'})
+  const url = URL.createObjectURL(csv)
+  const link = el('a')
+  link.href = url
+  link.download = 'pase-' + info.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 
 function popup(title, ...nodes) {
   get('dialogTitle').textContent = title
